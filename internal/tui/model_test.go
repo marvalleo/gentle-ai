@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/gentleman-programming/gentle-ai/internal/backup"
 	"github.com/gentleman-programming/gentle-ai/internal/model"
 	"github.com/gentleman-programming/gentle-ai/internal/pipeline"
@@ -20,7 +20,7 @@ import (
 func TestNavigationWelcomeToDetection(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenDetection {
@@ -32,7 +32,7 @@ func TestNavigationBackWithEscape(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenPersona
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgents {
@@ -46,7 +46,7 @@ func TestAgentSelectionToggleAndContinue(t *testing.T) {
 	m.Selection.Agents = []model.AgentID{model.AgentClaudeCode}
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeySpace})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "space"})
 	state := updated.(Model)
 
 	if len(state.Selection.Agents) != 0 {
@@ -54,7 +54,7 @@ func TestAgentSelectionToggleAndContinue(t *testing.T) {
 	}
 
 	state.Cursor = len(screensAgentOptions())
-	updated, _ = state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ = state.Update(tea.KeyPressMsg{Text: "enter"})
 	state = updated.(Model)
 
 	if state.Screen != ScreenAgents {
@@ -62,7 +62,7 @@ func TestAgentSelectionToggleAndContinue(t *testing.T) {
 	}
 
 	state.Selection.Agents = []model.AgentID{model.AgentOpenCode}
-	updated, _ = state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ = state.Update(tea.KeyPressMsg{Text: "enter"})
 	state = updated.(Model)
 
 	if state.Screen != ScreenPersona {
@@ -74,7 +74,7 @@ func TestReviewToInstallingInitializesProgress(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenReview
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenInstalling {
@@ -202,7 +202,7 @@ func TestInstallingScreenManualFallbackWithoutExecuteFn(t *testing.T) {
 	m.Progress.Start(0)
 	// ExecuteFn is nil — manual fallback should work.
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// First enter advances step-1 to succeeded.
@@ -216,7 +216,7 @@ func TestEscBlockedWhilePipelineRunning(t *testing.T) {
 	m.Screen = ScreenInstalling
 	m.pipelineRunning = true
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenInstalling {
@@ -231,7 +231,7 @@ func TestInstallingDoneToComplete(t *testing.T) {
 	m.Progress.Mark(0, string(pipeline.StepStatusSucceeded))
 
 	// Progress is at 100%, enter should go to complete.
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenComplete {
@@ -398,7 +398,7 @@ func TestPresetFlowShowsClaudeModelPickerBeforeDependencyTree(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenClaudeModelPicker {
@@ -416,7 +416,7 @@ func TestClaudeModelPickerBalancedSelectionStoresAssignments(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.ClaudeModelPicker = screens.NewClaudeModelPickerState()
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// With SDD selected, ClaudeCode flow now goes to ScreenStrictTDD before DependencyTree.
@@ -465,7 +465,7 @@ func TestSDDModeMultiSkipModelPickerWhenCacheMissing(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Cursor = sddMultiCursor(t)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// New flow: SDDMode → ScreenStrictTDD (cache missing → skip model picker, then ask strict TDD)
@@ -500,7 +500,7 @@ func TestSDDModeMultiShowsModelPickerWhenCacheExists(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Cursor = sddMultiCursor(t)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenModelPicker {
@@ -523,7 +523,7 @@ func TestOperationRunningGuardBlocksEnterOnUpgrade(t *testing.T) {
 	m.OperationRunning = true
 	m.UpdateCheckDone = true
 
-	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, cmd := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenUpgrade {
@@ -542,7 +542,7 @@ func TestOperationRunningGuardBlocksEnterOnSync(t *testing.T) {
 	m.OperationRunning = true
 	m.UpdateCheckDone = true
 
-	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, cmd := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSync {
@@ -561,7 +561,7 @@ func TestOperationRunningGuardBlocksEnterOnUpgradeSync(t *testing.T) {
 	m.OperationRunning = true
 	m.UpdateCheckDone = true
 
-	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, cmd := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenUpgradeSync {
@@ -581,7 +581,7 @@ func TestEscBlockedDuringUpgrade(t *testing.T) {
 	m.Screen = ScreenUpgrade
 	m.OperationRunning = true
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenUpgrade {
@@ -596,7 +596,7 @@ func TestEscBlockedDuringSync(t *testing.T) {
 	m.Screen = ScreenSync
 	m.OperationRunning = true
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSync {
@@ -611,7 +611,7 @@ func TestEscBlockedDuringUpgradeSync(t *testing.T) {
 	m.Screen = ScreenUpgradeSync
 	m.OperationRunning = true
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenUpgradeSync {
@@ -758,7 +758,7 @@ func TestWelcomeMenu_InstallNavigation(t *testing.T) {
 	m.Screen = ScreenWelcome
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenDetection {
@@ -773,7 +773,7 @@ func TestWelcomeMenu_UpgradeNavigation(t *testing.T) {
 	m.UpdateCheckDone = true // Skip update-check-pending spinner.
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenUpgrade {
@@ -787,7 +787,7 @@ func TestWelcomeMenu_SyncNavigation(t *testing.T) {
 	m.Screen = ScreenWelcome
 	m.Cursor = 2
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSync {
@@ -802,7 +802,7 @@ func TestWelcomeMenu_UpgradeSyncNavigation(t *testing.T) {
 	m.UpdateCheckDone = true
 	m.Cursor = 3
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenUpgradeSync {
@@ -816,7 +816,7 @@ func TestWelcomeMenu_ConfigureModelsNavigation(t *testing.T) {
 	m.Screen = ScreenWelcome
 	m.Cursor = 4
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenModelConfig {
@@ -830,7 +830,7 @@ func TestWelcomeMenu_BackupsNavigation(t *testing.T) {
 	m.Screen = ScreenWelcome
 	m.Cursor = 6
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenBackups {
@@ -863,7 +863,7 @@ func TestModelConfig_ClaudePickerNavigation(t *testing.T) {
 	m.Screen = ScreenModelConfig
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenClaudeModelPicker {
@@ -881,7 +881,7 @@ func TestModelConfig_OpenCodePickerNavigation(t *testing.T) {
 	m.Screen = ScreenModelConfig
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenModelPicker {
@@ -899,7 +899,7 @@ func TestModelConfig_BackNavigation(t *testing.T) {
 	m.Screen = ScreenModelConfig
 	m.Cursor = 2
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenWelcome {
@@ -913,7 +913,7 @@ func TestModelConfig_EscReturnsToWelcome(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenModelConfig
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenWelcome {
@@ -930,7 +930,7 @@ func TestModelConfig_ClaudePickerBackReturnsToModelConfig(t *testing.T) {
 	m.ModelConfigMode = true
 	m.ClaudeModelPicker = screens.NewClaudeModelPickerState()
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenModelConfig {
@@ -945,7 +945,7 @@ func TestModelConfig_OpenCodePickerBackReturnsToModelConfig(t *testing.T) {
 	m.Screen = ScreenModelPicker
 	m.ModelConfigMode = true
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenModelConfig {
@@ -1000,7 +1000,7 @@ func TestBackupScroll_CursorDown(t *testing.T) {
 
 	// Navigate down 10 times to go past BackupMaxVisible (10).
 	for i := 0; i < 10; i++ {
-		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("j")})
+		updated, _ := m.Update(tea.KeyPressMsg{Text: "j"})
 		m = updated.(Model)
 	}
 
@@ -1022,7 +1022,7 @@ func TestBackupScroll_CursorUp(t *testing.T) {
 	m.BackupScroll = 5
 
 	// Navigate up — cursor should go down, scroll should follow.
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("k")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "k"})
 	m = updated.(Model)
 
 	if m.Cursor != 11 {
@@ -1032,7 +1032,7 @@ func TestBackupScroll_CursorUp(t *testing.T) {
 	// Navigate up until cursor goes below BackupScroll.
 	m.Cursor = 5
 	m.BackupScroll = 5
-	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("k")})
+	updated, _ = m.Update(tea.KeyPressMsg{Text: "k"})
 	m = updated.(Model)
 
 	if m.Cursor != 4 {
@@ -1052,7 +1052,7 @@ func TestBackup_DeleteKeyNavigation(t *testing.T) {
 	m.Backups = makeBackupList(3)
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("d")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "d"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenDeleteConfirm {
@@ -1071,7 +1071,7 @@ func TestBackup_DeleteKeyOnBackItemIgnored(t *testing.T) {
 	m.Backups = makeBackupList(3)
 	m.Cursor = 3 // cursor on "Back" item (index = len(backups))
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("d")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "d"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenBackups {
@@ -1089,7 +1089,7 @@ func TestBackup_RenameKeyNavigation(t *testing.T) {
 	m.Backups = backups
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("r")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "r"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenRenameBackup {
@@ -1129,8 +1129,8 @@ func TestRenameInput_TypeAndSubmit(t *testing.T) {
 	}
 
 	// Type " text" then press Enter.
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(" text")})
-	updated, _ = updated.(Model).Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: " text"})
+	updated, _ = updated.(Model).Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if !renameCalled {
@@ -1162,7 +1162,7 @@ func TestRenameInput_Escape(t *testing.T) {
 		return nil
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if renameCalled {
@@ -1190,7 +1190,7 @@ func TestDeleteConfirm_DeleteOption(t *testing.T) {
 		return nil
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if !deleteCalled {
@@ -1217,7 +1217,7 @@ func TestDeleteResult_EnterRefreshesAndReturnsToBackups(t *testing.T) {
 		return makeBackupList(2)
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if !refreshCalled {
@@ -1262,7 +1262,7 @@ func TestModelConfig_ClaudePickerTriggersSyncScreen(t *testing.T) {
 	m.Screen = ScreenModelConfig
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenClaudeModelPicker {
@@ -1274,7 +1274,7 @@ func TestModelConfig_ClaudePickerTriggersSyncScreen(t *testing.T) {
 
 	// Step 2: from ClaudeModelPicker (ModelConfigMode=true), cursor=0 (balanced preset), enter
 	// → should navigate to ScreenSync (NOT ScreenModelConfig) with PendingSyncOverrides set.
-	updated, _ = state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ = state.Update(tea.KeyPressMsg{Text: "enter"})
 	state = updated.(Model)
 
 	if state.Screen != ScreenSync {
@@ -1318,7 +1318,7 @@ func TestModelConfig_OpenCodePickerContinueTriggersSyncScreen(t *testing.T) {
 	continueIdx := len(screens.ModelPickerRows())
 	m.Cursor = continueIdx
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSync {
@@ -1364,7 +1364,7 @@ func TestModelConfig_SyncPassesOverridesToSyncFn(t *testing.T) {
 	}
 
 	// Press enter on ScreenSync to start the sync.
-	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, cmd := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if !state.OperationRunning {
@@ -1607,7 +1607,7 @@ func TestModelConfig_EscFromPickersReturnsToModelConfig(t *testing.T) {
 			m.Screen = tt.screen
 			tt.setup(&m)
 
-			updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+			updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 			state := updated.(Model)
 
 			if state.Screen != ScreenModelConfig {
@@ -1695,7 +1695,7 @@ func TestStrictTDDScreenAppearsAfterSDDMode(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Cursor = sddSingleCursor(t)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -1718,7 +1718,7 @@ func TestStrictTDDScreenEnableSetsSelection(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Cursor = screens.StrictTDDOptionEnable // cursor on "Enable"
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if !state.Selection.StrictTDD {
@@ -1742,7 +1742,7 @@ func TestStrictTDDScreenDisableSetsSelection(t *testing.T) {
 	m.Selection.StrictTDD = true              // start as enabled
 	m.Cursor = screens.StrictTDDOptionDisable // cursor on "Disable"
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Selection.StrictTDD {
@@ -1766,7 +1766,7 @@ func TestStrictTDDScreenSkippedWhenNoSDD(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram}
 	m.Cursor = sddSingleCursor(t)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen == ScreenStrictTDD {
@@ -1782,7 +1782,7 @@ func TestStrictTDDBackNavigatesToSDDMode(t *testing.T) {
 	m.Selection.Agents = []model.AgentID{model.AgentOpenCode}
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSDDMode {
@@ -1806,7 +1806,7 @@ func TestDependencyTreeEnterBackNavigatesToStrictTDD(t *testing.T) {
 	// cursor == 1 → the "Back" option in DependencyTreeOptions() = ["Continue", "Back"]
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -1832,7 +1832,7 @@ func TestModelPickerEnterBackNavigatesToSDDMode(t *testing.T) {
 	rows := screens.ModelPickerRows()
 	m.Cursor = len(rows) + 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSDDMode {
@@ -1856,7 +1856,7 @@ func TestModelPickerContinueMultiGoesToStrictTDD(t *testing.T) {
 	rows := screens.ModelPickerRows()
 	m.Cursor = len(rows)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -1886,7 +1886,7 @@ func TestStrictTDDBackNavigatesToModelPickerWhenMultiWithCache(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Selection.SDDMode = model.SDDModeMulti
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenModelPicker {
@@ -1943,7 +1943,7 @@ func TestStrictTDDScreenAppearsForClaudeCodeAgent(t *testing.T) {
 
 	// Press Enter → sets preset, components include SDD → should showClaudeModelPicker
 	// (ClaudeCode + SDD = true) → goes to ScreenClaudeModelPicker, NOT StrictTDD yet.
-	updated, _ := m2.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m2.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 	if state.Screen != ScreenClaudeModelPicker {
 		t.Skipf("prerequisite: expected ScreenClaudeModelPicker, got %v — adjust test setup", state.Screen)
@@ -1983,7 +1983,7 @@ func TestStrictTDDScreenAppearsForCursorAgent(t *testing.T) {
 	// After preset selection with SDD in components → should go to ScreenStrictTDD [after fix].
 	m.Cursor = 0 // FullGentleman preset
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// Before fix: goes to ScreenDependencyTree (skips StrictTDD entirely).
@@ -2004,7 +2004,7 @@ func TestStrictTDDBackNavFromClaudeFlow(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Selection.Preset = model.PresetFullGentleman
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenClaudeModelPicker {
@@ -2023,7 +2023,7 @@ func TestStrictTDDBackNavFromPresetFlow(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentEngram, model.ComponentSDD}
 	m.Selection.Preset = model.PresetFullGentleman
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenPreset {
@@ -2050,7 +2050,7 @@ func TestCustomPresetStrictTDDAppearsAfterComponentSelection(t *testing.T) {
 	allComps := screens.AllComponents()
 	m.Cursor = len(allComps)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -2096,7 +2096,7 @@ func TestCustomPresetStrictTDDWithClaudeFlow(t *testing.T) {
 	allComps := screens.AllComponents()
 	m2.Cursor = len(allComps) // "Continue"
 
-	updated, _ := m2.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m2.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// DependencyTree Continue with ClaudeCode + SDD → shouldShowClaudeModelPickerScreen = true
@@ -2128,7 +2128,7 @@ func TestCustomPresetStrictTDDContinueGoesToSkillPickerOrReview(t *testing.T) {
 	m.Selection.Components = []model.ComponentID{model.ComponentSDD, model.ComponentSkills}
 	m.Cursor = screens.StrictTDDOptionEnable
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSkillPicker {
@@ -2143,7 +2143,7 @@ func TestCustomPresetStrictTDDContinueGoesToSkillPickerOrReview(t *testing.T) {
 	m2.Selection.Components = []model.ComponentID{model.ComponentSDD} // no Skills
 	m2.Cursor = screens.StrictTDDOptionDisable
 
-	updated2, _ := m2.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated2, _ := m2.Update(tea.KeyPressMsg{Text: "enter"})
 	state2 := updated2.(Model)
 
 	if state2.Screen != ScreenReview {
@@ -2163,7 +2163,7 @@ func TestCustomPresetStrictTDDBackGoesToDependencyTree(t *testing.T) {
 	m.Selection.Agents = []model.AgentID{model.AgentCursor}
 	m.Selection.Components = []model.ComponentID{model.ComponentSDD}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenDependencyTree {
@@ -2182,7 +2182,7 @@ func TestCustomPresetStrictTDDBackGoesToSDDMode(t *testing.T) {
 	m.Selection.Agents = []model.AgentID{model.AgentOpenCode}
 	m.Selection.Components = []model.ComponentID{model.ComponentSDD}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenSDDMode {
@@ -2202,7 +2202,7 @@ func TestCustomPresetSkillPickerBackGoesToStrictTDD(t *testing.T) {
 	m.Selection.Agents = []model.AgentID{model.AgentCursor}
 	m.Selection.Components = []model.ComponentID{model.ComponentSDD, model.ComponentSkills}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -2226,7 +2226,7 @@ func TestCustomPresetReviewBackGoesToStrictTDD(t *testing.T) {
 	// cursor == 1 → "Back" option on ScreenReview.
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -2249,7 +2249,7 @@ func TestCustomReviewBackGoesToStrictTDDNotSDDMode(t *testing.T) {
 	// cursor == 1 → "Back" option on ScreenReview.
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -2284,7 +2284,7 @@ func TestCustomReviewBackGoesToStrictTDDNotModelPicker(t *testing.T) {
 	// cursor == 1 → "Back" option on ScreenReview.
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {
@@ -2307,7 +2307,7 @@ func TestClaudeModelPickerCustomModeEscResetsCursor(t *testing.T) {
 	m.Cursor = 7 // simulate user navigated down in custom phase list
 
 	// Press Esc — should exit custom mode and reset cursor to 0.
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	// Custom mode must be off.
@@ -2335,7 +2335,7 @@ func TestClaudeModelPickerBackRowExitCustomModeResetsCursor(t *testing.T) {
 
 	// This test verifies the cursor is 0 after leaving custom mode, regardless of method.
 	// Simulate ESC path (same code path as Back row for InCustomMode=false transition).
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Cursor != 0 {
@@ -2357,7 +2357,7 @@ func TestWrapAroundDownAtLast(t *testing.T) {
 	last := m.optionCount() - 1
 	m.Cursor = last
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("j")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "j"})
 	state := updated.(Model)
 
 	if state.Cursor != 0 {
@@ -2374,7 +2374,7 @@ func TestWrapAroundUpAtFirst(t *testing.T) {
 	m.Screen = ScreenPersona
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("k")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "k"})
 	state := updated.(Model)
 
 	last := m.optionCount() - 1
@@ -2392,7 +2392,7 @@ func TestWrapAroundDownAtLastWithArrowKey(t *testing.T) {
 	last := m.optionCount() - 1
 	m.Cursor = last
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyDown})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "down"})
 	state := updated.(Model)
 
 	if state.Cursor != 0 {
@@ -2408,7 +2408,7 @@ func TestWrapAroundUpAtFirstWithArrowKey(t *testing.T) {
 	m.Screen = ScreenPersona
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyUp})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "up"})
 	state := updated.(Model)
 
 	last := m.optionCount() - 1
@@ -2428,7 +2428,7 @@ func TestNoWrapAroundOnBackupScreen(t *testing.T) {
 	last := m.optionCount() - 1 // 3 backups + 1 Back = 4
 	m.Cursor = last
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("j")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "j"})
 	state := updated.(Model)
 
 	// Must NOT wrap on scrollable screen.
@@ -2448,7 +2448,7 @@ func TestNoWrapAroundUpOnBackupScreen(t *testing.T) {
 	m.Backups = makeBackupList(3)
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("k")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "k"})
 	state := updated.(Model)
 
 	// Must NOT wrap on scrollable screen.
@@ -2489,7 +2489,7 @@ func TestModelConfigOpenCodePrePopulatesAssignments(t *testing.T) {
 	m.Screen = ScreenModelConfig
 	m.Cursor = 1 // Configure OpenCode models
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenModelPicker {
@@ -2539,7 +2539,7 @@ func TestModelConfigOpenCodeDoesNotOverwriteExistingSessionAssignments(t *testin
 		"sdd-orchestrator": sessionAssignment,
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// The session assignment must be preserved, not overwritten by file contents
@@ -2566,7 +2566,7 @@ func TestModelConfigOpenCodeNoPrePopulationWhenFileEmpty(t *testing.T) {
 	m.Screen = ScreenModelConfig
 	m.Cursor = 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// When no assignments in file, ModelAssignments should remain nil (not an empty map)
@@ -2590,7 +2590,7 @@ func TestCustomSkillPickerBackGoesToStrictTDD(t *testing.T) {
 	allSkills := screens.AllSkillsOrdered()
 	m.Cursor = len(allSkills) + 1
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenStrictTDD {

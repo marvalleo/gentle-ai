@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/gentleman-programming/gentle-ai/internal/backup"
 	"github.com/gentleman-programming/gentle-ai/internal/system"
 )
@@ -29,7 +29,7 @@ func TestBackupSelectionNavigatesToRestoreConfirm(t *testing.T) {
 	}
 	m.Cursor = 0
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenRestoreConfirm {
@@ -55,7 +55,7 @@ func TestRestoreConfirmEnterExecutesAndNavigatesToResult(t *testing.T) {
 		return nil
 	}
 
-	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, cmd := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	// Execute the tea.Cmd to trigger the restore goroutine result.
@@ -87,7 +87,7 @@ func TestRestoreConfirmCancelNavigatesBackToBackups(t *testing.T) {
 		return nil
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if restoreCalled {
@@ -111,7 +111,7 @@ func TestRestoreConfirmEscNavigatesBackToBackups(t *testing.T) {
 		return nil
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if restoreCalled {
@@ -169,7 +169,7 @@ func TestRestoreResultEnterNavigatesBackToBackups(t *testing.T) {
 	m.Screen = ScreenRestoreResult
 	m.SelectedBackup = makeTestBackup("backup-001", time.Now(), backup.BackupSourceInstall)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenBackups {

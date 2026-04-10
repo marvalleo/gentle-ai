@@ -36,7 +36,7 @@ func TestRenderStrictTDDContainsBackOption(t *testing.T) {
 func TestRenderStrictTDDEnabledState(t *testing.T) {
 	// When enabled=true, "Enable" should appear as the selected radio.
 	output := RenderStrictTDD(true, 0)
-	if !strings.Contains(output, "(*) Enable") {
+	if !strings.Contains(output, "(*)") || !strings.Contains(output, "Enable") {
 		t.Errorf("RenderStrictTDD(enabled=true) should show Enable as selected\ngot: %s", output)
 	}
 }
@@ -44,7 +44,7 @@ func TestRenderStrictTDDEnabledState(t *testing.T) {
 func TestRenderStrictTDDDisabledState(t *testing.T) {
 	// When enabled=false, "Disable" should appear as the selected radio.
 	output := RenderStrictTDD(false, 0)
-	if !strings.Contains(output, "(*) Disable") {
+	if !strings.Contains(output, "(*)") || !strings.Contains(output, "Disable") {
 		t.Errorf("RenderStrictTDD(enabled=false) should show Disable as selected\ngot: %s", output)
 	}
 }

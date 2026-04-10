@@ -1,9 +1,10 @@
 package styles
 
 import (
+	"image/color"
 	"strings"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 )
 
 // logoLines contains the braille ASCII art for the Gentleman AI kiss logo.
@@ -29,7 +30,7 @@ var logoLines = []string{
 
 // gradientColors defines the top-to-bottom gradient for the logo.
 // Distributed across rows: Mauve → Lavender → Blue → Teal → Green.
-var gradientColors = []lipgloss.Color{
+var gradientColors = []color.Color{
 	ColorMauve,    // band 1
 	ColorLavender, // band 2
 	ColorBlue,     // band 3

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/textarea"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/textarea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/gentleman-programming/gentle-ai/internal/agentbuilder"
 	"github.com/gentleman-programming/gentle-ai/internal/backup"
 	"github.com/gentleman-programming/gentle-ai/internal/catalog"
@@ -472,7 +472,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.UpdateResults = nil
 		m.UpdateCheckDone = false
 		return m, m.Init()
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		if m.Screen == ScreenRenameBackup {
 			return m.handleRenameInput(msg)
 		}
@@ -577,24 +577,25 @@ func (m Model) findProgressItem(stepID string) int {
 	return -1
 }
 
-func (m Model) View() string {
+func (m Model) View() tea.View {
+	var s string
 	switch m.Screen {
 	case ScreenWelcome:
 		var banner string
 		if m.UpdateCheckDone && update.HasUpdates(m.UpdateResults) {
 			banner = "Updates available: " + update.UpdateSummaryLine(m.UpdateResults)
 		}
-		return screens.RenderWelcome(m.Cursor, m.Version, banner, m.UpdateResults, m.UpdateCheckDone, m.hasDetectedOpenCode(), len(m.ProfileList), m.hasAgentBuilderEngines())
+		s = screens.RenderWelcome(m.Cursor, m.Version, banner, m.UpdateResults, m.UpdateCheckDone, m.hasDetectedOpenCode(), len(m.ProfileList), m.hasAgentBuilderEngines())
 	case ScreenUpgrade:
-		return screens.RenderUpgrade(m.UpdateResults, m.UpgradeReport, m.UpgradeErr, m.OperationRunning, m.UpdateCheckDone, m.Cursor, m.SpinnerFrame)
+		s = screens.RenderUpgrade(m.UpdateResults, m.UpgradeReport, m.UpgradeErr, m.OperationRunning, m.UpdateCheckDone, m.Cursor, m.SpinnerFrame)
 	case ScreenSync:
-		return screens.RenderSync(m.SyncFilesChanged, m.SyncErr, m.OperationRunning, m.HasSyncRun, m.SpinnerFrame)
+		s = screens.RenderSync(m.SyncFilesChanged, m.SyncErr, m.OperationRunning, m.HasSyncRun, m.SpinnerFrame)
 	case ScreenModelConfig:
-		return screens.RenderModelConfig(m.Cursor)
+		s = screens.RenderModelConfig(m.Cursor)
 	case ScreenProfiles:
-		return screens.RenderProfiles(m.ProfileList, m.Cursor, m.ProfileDeleteErr)
+		s = screens.RenderProfiles(m.ProfileList, m.Cursor, m.ProfileDeleteErr)
 	case ScreenProfileCreate:
-		return screens.RenderProfileCreate(
+		s = screens.RenderProfileCreate(
 			m.ProfileCreateStep,
 			m.ProfileDraft,
 			m.ProfileNameInput,
@@ -606,35 +607,35 @@ func (m Model) View() string {
 			m.Cursor,
 		)
 	case ScreenProfileDelete:
-		return screens.RenderProfileDelete(m.ProfileDeleteTarget, m.Cursor)
+		s = screens.RenderProfileDelete(m.ProfileDeleteTarget, m.Cursor)
 	case ScreenUpgradeSync:
-		return screens.RenderUpgradeSync(m.UpdateResults, m.UpgradeReport, m.SyncFilesChanged, m.UpgradeErr, m.SyncErr, m.OperationRunning, m.UpdateCheckDone, m.Cursor, m.SpinnerFrame)
+		s = screens.RenderUpgradeSync(m.UpdateResults, m.UpgradeReport, m.SyncFilesChanged, m.UpgradeErr, m.SyncErr, m.OperationRunning, m.UpdateCheckDone, m.Cursor, m.SpinnerFrame)
 	case ScreenDetection:
-		return screens.RenderDetection(m.Detection, m.Cursor)
+		s = screens.RenderDetection(m.Detection, m.Cursor)
 	case ScreenAgents:
-		return screens.RenderAgents(m.Selection.Agents, m.Cursor)
+		s = screens.RenderAgents(m.Selection.Agents, m.Cursor)
 	case ScreenPersona:
-		return screens.RenderPersona(m.Selection.Persona, m.Cursor)
+		s = screens.RenderPersona(m.Selection.Persona, m.Cursor)
 	case ScreenPreset:
-		return screens.RenderPreset(m.Selection.Preset, m.Cursor)
+		s = screens.RenderPreset(m.Selection.Preset, m.Cursor)
 	case ScreenClaudeModelPicker:
-		return screens.RenderClaudeModelPicker(m.ClaudeModelPicker, m.Cursor)
+		s = screens.RenderClaudeModelPicker(m.ClaudeModelPicker, m.Cursor)
 	case ScreenSDDMode:
-		return screens.RenderSDDMode(m.Selection.SDDMode, m.Cursor)
+		s = screens.RenderSDDMode(m.Selection.SDDMode, m.Cursor)
 	case ScreenStrictTDD:
-		return screens.RenderStrictTDD(m.Selection.StrictTDD, m.Cursor)
+		s = screens.RenderStrictTDD(m.Selection.StrictTDD, m.Cursor)
 	case ScreenModelPicker:
-		return screens.RenderModelPicker(m.Selection.ModelAssignments, m.ModelPicker, m.Cursor)
+		s = screens.RenderModelPicker(m.Selection.ModelAssignments, m.ModelPicker, m.Cursor)
 	case ScreenDependencyTree:
-		return screens.RenderDependencyTree(m.DependencyPlan, m.Selection, m.Cursor)
+		s = screens.RenderDependencyTree(m.DependencyPlan, m.Selection, m.Cursor)
 	case ScreenSkillPicker:
-		return screens.RenderSkillPicker(m.SkillPicker, m.Cursor)
+		s = screens.RenderSkillPicker(m.SkillPicker, m.Cursor)
 	case ScreenReview:
-		return screens.RenderReview(m.Review, m.Cursor)
+		s = screens.RenderReview(m.Review, m.Cursor)
 	case ScreenInstalling:
-		return screens.RenderInstalling(m.Progress.ViewModel(), screens.SpinnerChar(m.SpinnerFrame))
+		s = screens.RenderInstalling(m.Progress.ViewModel(), screens.SpinnerChar(m.SpinnerFrame))
 	case ScreenComplete:
-		return screens.RenderComplete(screens.CompletePayload{
+		s = screens.RenderComplete(screens.CompletePayload{
 			ConfiguredAgents:    len(m.Selection.Agents),
 			InstalledComponents: len(m.Selection.Components),
 			GGAInstalled:        hasSelectedComponent(m.Selection.Components, model.ComponentGGA),
@@ -644,42 +645,45 @@ func (m Model) View() string {
 			AvailableUpdates:    extractAvailableUpdates(m.UpdateResults),
 		})
 	case ScreenBackups:
-		return screens.RenderBackups(m.Backups, m.Cursor, m.BackupScroll, m.PinErr)
+		s = screens.RenderBackups(m.Backups, m.Cursor, m.BackupScroll, m.PinErr)
 	case ScreenRestoreConfirm:
-		return screens.RenderRestoreConfirm(m.SelectedBackup, m.Cursor)
+		s = screens.RenderRestoreConfirm(m.SelectedBackup, m.Cursor)
 	case ScreenRestoreResult:
-		return screens.RenderRestoreResult(m.SelectedBackup, m.RestoreErr)
+		s = screens.RenderRestoreResult(m.SelectedBackup, m.RestoreErr)
 	case ScreenDeleteConfirm:
-		return screens.RenderDeleteConfirm(m.SelectedBackup, m.Cursor)
+		s = screens.RenderDeleteConfirm(m.SelectedBackup, m.Cursor)
 	case ScreenDeleteResult:
-		return screens.RenderDeleteResult(m.SelectedBackup, m.DeleteErr)
+		s = screens.RenderDeleteResult(m.SelectedBackup, m.DeleteErr)
 	case ScreenRenameBackup:
-		return screens.RenderRenameBackup(m.SelectedBackup, m.BackupRenameText, m.BackupRenamePos)
+		s = screens.RenderRenameBackup(m.SelectedBackup, m.BackupRenameText, m.BackupRenamePos)
 	case ScreenAgentBuilderEngine:
-		return screens.RenderABEngine(m.AgentBuilder.AvailableEngines, m.Cursor)
+		s = screens.RenderABEngine(m.AgentBuilder.AvailableEngines, m.Cursor)
 	case ScreenAgentBuilderPrompt:
-		return screens.RenderABPrompt(m.AgentBuilder.Textarea)
+		s = screens.RenderABPrompt(m.AgentBuilder.Textarea)
 	case ScreenAgentBuilderSDD:
-		return screens.RenderABSDD(string(m.AgentBuilder.SDDMode), m.Cursor)
+		s = screens.RenderABSDD(string(m.AgentBuilder.SDDMode), m.Cursor)
 	case ScreenAgentBuilderSDDPhase:
-		return screens.RenderABSDDPhase(screens.ABSDDPhases(), m.Cursor, m.AgentBuilder.SDDMode == agentbuilder.SDDNewPhase)
+		s = screens.RenderABSDDPhase(screens.ABSDDPhases(), m.Cursor, m.AgentBuilder.SDDMode == agentbuilder.SDDNewPhase)
 	case ScreenAgentBuilderGenerating:
 		engineName := string(m.AgentBuilder.SelectedEngine)
-		return screens.RenderABGenerating(engineName, m.SpinnerFrame, m.AgentBuilder.GenerationErr)
+		s = screens.RenderABGenerating(engineName, m.SpinnerFrame, m.AgentBuilder.GenerationErr)
 	case ScreenAgentBuilderPreview:
 		targets := m.agentBuilderInstallTargets()
-		return screens.RenderABPreview(m.AgentBuilder.Generated, targets, m.AgentBuilder.PreviewScroll, m.Height, m.Cursor, m.AgentBuilder.InstallErr, m.AgentBuilder.ConflictWarning)
+		s = screens.RenderABPreview(m.AgentBuilder.Generated, targets, m.AgentBuilder.PreviewScroll, m.Height, m.Cursor, m.AgentBuilder.InstallErr, m.AgentBuilder.ConflictWarning)
 	case ScreenAgentBuilderInstalling:
 		engineName := string(m.AgentBuilder.SelectedEngine)
-		return screens.RenderABInstalling(engineName, m.SpinnerFrame, m.AgentBuilder.InstallErr)
+		s = screens.RenderABInstalling(engineName, m.SpinnerFrame, m.AgentBuilder.InstallErr)
 	case ScreenAgentBuilderComplete:
-		return screens.RenderABComplete(m.AgentBuilder.Generated, m.AgentBuilder.InstallResults)
+		s = screens.RenderABComplete(m.AgentBuilder.Generated, m.AgentBuilder.InstallResults)
 	default:
-		return ""
+		s = ""
 	}
+	v := tea.NewView(s)
+	v.AltScreen = true
+	return v
 }
 
-func (m Model) handleKeyPress(key tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m Model) handleKeyPress(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	keyStr := key.String()
 
 	// When the model picker is in a sub-mode, delegate navigation there first.
@@ -831,7 +835,7 @@ func (m Model) handleKeyPress(key tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		return m.goBack(), nil
-	case " ":
+	case "space":
 		switch m.Screen {
 		case ScreenAgents:
 			m.toggleCurrentAgent()
@@ -1998,9 +2002,9 @@ func (m *Model) setScreen(next Screen) {
 
 // handleRenameInput processes key events when the rename backup screen is active.
 // It manages text input for the new backup description.
-func (m Model) handleRenameInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	switch msg.Type {
-	case tea.KeyEnter:
+func (m Model) handleRenameInput(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "enter":
 		// Execute rename and return to backups.
 		if m.RenameBackupFn != nil {
 			_ = m.RenameBackupFn(m.SelectedBackup, m.BackupRenameText)
@@ -2010,37 +2014,38 @@ func (m Model) handleRenameInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		m.setScreen(ScreenBackups)
 		return m, nil
-	case tea.KeyEsc:
+	case "esc":
 		m.setScreen(ScreenBackups)
 		return m, nil
-	case tea.KeyBackspace:
+	case "backspace":
 		if m.BackupRenamePos > 0 {
 			runes := []rune(m.BackupRenameText)
 			m.BackupRenameText = string(append(runes[:m.BackupRenamePos-1], runes[m.BackupRenamePos:]...))
 			m.BackupRenamePos--
 		}
 		return m, nil
-	case tea.KeyLeft:
+	case "left":
 		if m.BackupRenamePos > 0 {
 			m.BackupRenamePos--
 		}
 		return m, nil
-	case tea.KeyRight:
+	case "right":
 		if m.BackupRenamePos < len([]rune(m.BackupRenameText)) {
 			m.BackupRenamePos++
 		}
 		return m, nil
-	case tea.KeyRunes:
-		runes := []rune(m.BackupRenameText)
-		newRunes := make([]rune, 0, len(runes)+len(msg.Runes))
-		newRunes = append(newRunes, runes[:m.BackupRenamePos]...)
-		newRunes = append(newRunes, msg.Runes...)
-		newRunes = append(newRunes, runes[m.BackupRenamePos:]...)
-		m.BackupRenameText = string(newRunes)
-		m.BackupRenamePos += len(msg.Runes)
+	default:
+		if msg.Text != "" {
+			runes := []rune(m.BackupRenameText)
+			newRunes := make([]rune, 0, len(runes)+len([]rune(msg.Text)))
+			newRunes = append(newRunes, runes[:m.BackupRenamePos]...)
+			newRunes = append(newRunes, []rune(msg.Text)...)
+			newRunes = append(newRunes, runes[m.BackupRenamePos:]...)
+			m.BackupRenameText = string(newRunes)
+			m.BackupRenamePos += len([]rune(msg.Text))
+		}
 		return m, nil
 	}
-	return m, nil
 }
 
 func (m Model) optionCount() int {
