@@ -89,3 +89,6 @@ func renderSyncResult(filesChanged int, syncErr error) string {
 
 	return b.String()
 }
+
+
+

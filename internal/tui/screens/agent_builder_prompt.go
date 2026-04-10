@@ -3,7 +3,7 @@ package screens
 import (
 	"strings"
 
-	"github.com/charmbracelet/bubbles/textarea"
+	"charm.land/bubbles/v2/textarea"
 	"github.com/gentleman-programming/gentle-ai/internal/tui/styles"
 )
 
@@ -38,3 +38,6 @@ func RenderABPrompt(ta textarea.Model) string {
 
 	return b.String()
 }
+
+
+

@@ -2370,9 +2370,10 @@ func (m Model) isScrollableScreen() bool {
 // handleProfileNameInput processes key events when the profile create screen
 // is at step 0 (name input). In edit mode, step 0 is skipped to step 1 — this
 // handler is only called when NOT in edit mode.
-func (m Model) handleProfileNameInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	switch msg.Type {
-	case tea.KeyEnter:
+func (m Model) handleProfileNameInput(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	keyStr := msg.String()
+	switch keyStr {
+	case "enter":
 		// Validate and advance to step 1.
 		name := strings.ToLower(m.ProfileNameInput)
 		if err := sdd.ValidateProfileName(name); err != nil {
@@ -2406,11 +2407,11 @@ func (m Model) handleProfileNameInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		m.Cursor = 0
 		return m, nil
-	case tea.KeyEsc:
+	case "esc":
 		m.ProfileNameCollision = false
 		m.setScreen(ScreenProfiles)
 		return m, nil
-	case tea.KeyBackspace:
+	case "backspace":
 		if m.ProfileNamePos > 0 {
 			runes := []rune(m.ProfileNameInput)
 			m.ProfileNameInput = string(append(runes[:m.ProfileNamePos-1], runes[m.ProfileNamePos:]...))
@@ -2420,24 +2421,26 @@ func (m Model) handleProfileNameInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.ProfileNameErr = ""
 		}
 		return m, nil
-	case tea.KeyLeft:
+	case "left":
 		if m.ProfileNamePos > 0 {
 			m.ProfileNamePos--
 		}
 		return m, nil
-	case tea.KeyRight:
+	case "right":
 		if m.ProfileNamePos < len([]rune(m.ProfileNameInput)) {
 			m.ProfileNamePos++
 		}
 		return m, nil
-	case tea.KeyRunes:
+	}
+
+	if msg.Text != "" {
 		runes := []rune(m.ProfileNameInput)
-		newRunes := make([]rune, 0, len(runes)+len(msg.Runes))
+		newRunes := make([]rune, 0, len(runes)+len([]rune(msg.Text)))
 		newRunes = append(newRunes, runes[:m.ProfileNamePos]...)
-		newRunes = append(newRunes, msg.Runes...)
+		newRunes = append(newRunes, []rune(msg.Text)...)
 		newRunes = append(newRunes, runes[m.ProfileNamePos:]...)
 		m.ProfileNameInput = string(newRunes)
-		m.ProfileNamePos += len(msg.Runes)
+		m.ProfileNamePos += len([]rune(msg.Text))
 		// Typing clears the collision warning so the user can modify the name.
 		m.ProfileNameCollision = false
 		m.ProfileNameErr = ""
@@ -2803,3 +2806,5 @@ func agentBuilderSystemPromptPath(agentID model.AgentID) (string, bool) {
 		return "", false
 	}
 }
+
+

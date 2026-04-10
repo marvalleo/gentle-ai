@@ -32,3 +32,5 @@ func TestProgressFromExecutionIncludesAllStages(t *testing.T) {
 		t.Fatalf("Percent() = %d, want %d", got, want)
 	}
 }
+
+

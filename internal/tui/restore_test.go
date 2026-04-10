@@ -176,3 +176,5 @@ func TestRestoreResultEnterNavigatesBackToBackups(t *testing.T) {
 		t.Errorf("pressing Enter on result should navigate to ScreenBackups, got %v", state.Screen)
 	}
 }
+
+

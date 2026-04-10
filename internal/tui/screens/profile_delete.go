@@ -49,3 +49,6 @@ func RenderProfileDelete(profileName string, cursor int) string {
 func ProfileDeleteOptionCount() int {
 	return 2
 }
+
+
+

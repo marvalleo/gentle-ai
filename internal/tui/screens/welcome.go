@@ -72,3 +72,6 @@ func RenderWelcome(cursor int, version string, updateBanner string, updateResult
 
 	return styles.FrameStyle.Render(b.String())
 }
+
+
+

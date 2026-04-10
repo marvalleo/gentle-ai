@@ -185,3 +185,6 @@ func TestRenderWelcome_WithProfiles_CountOne(t *testing.T) {
 		t.Errorf("RenderWelcome(showProfiles=true, count=1) missing 'OpenCode SDD Profiles (1)'")
 	}
 }
+
+
+

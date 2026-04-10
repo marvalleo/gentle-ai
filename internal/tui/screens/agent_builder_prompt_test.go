@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/charmbracelet/bubbles/textarea"
+	"charm.land/bubbles/v2/textarea"
 )
 
 func newTestTextarea(value string) textarea.Model {
@@ -44,3 +44,6 @@ func TestRenderABPrompt_BackOptionPresent(t *testing.T) {
 		t.Errorf("Back option not found; output:\n%s", out)
 	}
 }
+
+
+

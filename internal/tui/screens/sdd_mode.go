@@ -38,3 +38,6 @@ func RenderSDDMode(selected model.SDDModeID, cursor int) string {
 
 	return b.String()
 }
+
+
+

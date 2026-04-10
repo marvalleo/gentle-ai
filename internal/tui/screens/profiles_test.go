@@ -121,3 +121,6 @@ func TestProfileListOptionCount_WithProfiles(t *testing.T) {
 		t.Errorf("expected option count 5 for 3 profiles, got %d", count)
 	}
 }
+
+
+

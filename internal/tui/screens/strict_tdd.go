@@ -46,3 +46,6 @@ func RenderStrictTDD(enabled bool, cursor int) string {
 
 	return b.String()
 }
+
+
+

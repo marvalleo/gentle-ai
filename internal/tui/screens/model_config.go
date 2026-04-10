@@ -34,3 +34,6 @@ func RenderModelConfig(cursor int) string {
 
 	return styles.FrameStyle.Render(b.String())
 }
+
+
+

@@ -130,3 +130,5 @@ func (p ProgressState) ViewModel() screens.InstallProgress {
 		Failed:      p.HasFailures(),
 	}
 }
+
+

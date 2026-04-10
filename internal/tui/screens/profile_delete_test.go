@@ -59,3 +59,6 @@ func TestProfileDeleteOptionCount_ReturnsTwo(t *testing.T) {
 		t.Errorf("expected ProfileDeleteOptionCount() == 2, got %d", count)
 	}
 }
+
+
+

@@ -31,3 +31,6 @@ func TestRenderCompleteSuccessHidesGGANotesWhenNotInstalled(t *testing.T) {
 		t.Fatalf("unexpected GGA section: %q", out)
 	}
 }
+
+
+

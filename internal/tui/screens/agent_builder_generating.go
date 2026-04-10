@@ -34,3 +34,6 @@ func RenderABGenerating(engineName string, spinnerFrame int, genErr error) strin
 
 	return b.String()
 }
+
+
+

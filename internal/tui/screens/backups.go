@@ -245,3 +245,6 @@ func RenderRenameBackup(manifest backup.Manifest, inputText string, cursorPos in
 
 	return b.String()
 }
+
+
+

@@ -34,3 +34,6 @@ func RenderABInstalling(engineName string, spinnerFrame int, installErr error) s
 
 	return b.String()
 }
+
+
+

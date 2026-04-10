@@ -124,3 +124,6 @@ func skillLabelFor(id model.SkillID) string {
 	}
 	return string(id)
 }
+
+
+

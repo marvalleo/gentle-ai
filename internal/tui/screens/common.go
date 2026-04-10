@@ -50,3 +50,6 @@ func renderRadio(label string, selected bool, focused bool) string {
 
 	return styles.UnselectedStyle.Render(prefix+markerStyle.Render(marker)+" "+label) + "\n"
 }
+
+
+

@@ -109,3 +109,6 @@ func RenderDetection(result system.DetectionResult, cursor int) string {
 
 	return b.String()
 }
+
+
+

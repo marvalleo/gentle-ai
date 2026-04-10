@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/charmbracelet/bubbles/textarea"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/textarea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/gentleman-programming/gentle-ai/internal/agentbuilder"
 	"github.com/gentleman-programming/gentle-ai/internal/model"
 	"github.com/gentleman-programming/gentle-ai/internal/system"
@@ -48,7 +48,7 @@ func TestAgentBuilder_WelcomeCreateAgentEnter_NavigatesToEngine(t *testing.T) {
 func TestAgentBuilder_EscFromEngine_ReturnsToWelcome(t *testing.T) {
 	m := modelOnAgentBuilderEngine(t)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenWelcome {
@@ -62,7 +62,7 @@ func TestAgentBuilder_EnterOnEngine_NavigatesToPrompt(t *testing.T) {
 	m := modelOnAgentBuilderEngine(t)
 	m.Cursor = 0 // first engine
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderPrompt {
@@ -84,7 +84,7 @@ func TestAgentBuilder_EnterOnPromptEmpty_StaysOnPrompt(t *testing.T) {
 	// Send "enter" key (not tea.KeyEnter — textarea intercepts that).
 	// We test the handleKeyPress path which calls confirmSelection.
 	// The prompt screen blocks on empty via handleKeyPress → confirmSelection.
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderPrompt {
@@ -104,7 +104,7 @@ func TestAgentBuilder_TabOnPromptNonEmpty_NavigatesToSDD(t *testing.T) {
 	m.AgentBuilder.Textarea = ta
 
 	// Tab navigates from prompt to SDD when textarea is non-empty.
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyTab})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "tab"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderSDD {
@@ -123,7 +123,7 @@ func TestAgentBuilder_StandaloneMode_NavigatesToGenerating(t *testing.T) {
 	m.AgentBuilder.Textarea = ta
 	m.Cursor = 0 // "Standalone — no SDD integration"
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderGenerating {
@@ -141,7 +141,7 @@ func TestAgentBuilder_NewPhaseMode_NavigatesToSDDPhase(t *testing.T) {
 	m.Screen = ScreenAgentBuilderSDD
 	m.Cursor = 1 // "New SDD Phase"
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderSDDPhase {
@@ -155,7 +155,7 @@ func TestAgentBuilder_EscFromSDD_ReturnsToPrompt(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenAgentBuilderSDD
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderPrompt {
@@ -169,7 +169,7 @@ func TestAgentBuilder_EscFromSDDPhase_ReturnsToSDD(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenAgentBuilderSDDPhase
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderSDD {
@@ -251,7 +251,7 @@ func TestAgentBuilder_EnterOnComplete_ReturnsToWelcome(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenAgentBuilderComplete
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenWelcome {
@@ -265,7 +265,7 @@ func TestAgentBuilder_EscFromComplete_ReturnsToWelcome(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenAgentBuilderComplete
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenWelcome {
@@ -283,7 +283,7 @@ func TestAgentBuilder_EscCancelsGeneration(t *testing.T) {
 	m.AgentBuilder.GenerationErr = nil // no error — actively generating
 	m.AgentBuilder.GenerationCancel = func() { cancelled = true }
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderPrompt {
@@ -303,7 +303,7 @@ func TestAgentBuilder_EscFromPreview_ReturnsToPrompt(t *testing.T) {
 	m := NewModel(system.DetectionResult{}, "dev")
 	m.Screen = ScreenAgentBuilderPreview
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderPrompt {
@@ -319,7 +319,7 @@ func TestAgentBuilder_EscFromPrompt_ReturnsToEngine(t *testing.T) {
 	ta := textarea.New()
 	m.AgentBuilder.Textarea = ta
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenAgentBuilderEngine {
@@ -334,10 +334,12 @@ func TestAgentBuilder_BackOnEngineScreen_ReturnsToWelcome(t *testing.T) {
 	// Cursor on "Back" — last option (after all engines)
 	m.Cursor = len(m.AgentBuilder.AvailableEngines)
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "enter"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenWelcome {
 		t.Fatalf("screen = %v, want ScreenWelcome", state.Screen)
 	}
 }
+
+

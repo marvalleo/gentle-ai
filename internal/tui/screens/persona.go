@@ -32,3 +32,6 @@ func RenderPersona(selected model.PersonaID, cursor int) string {
 
 	return b.String()
 }
+
+
+

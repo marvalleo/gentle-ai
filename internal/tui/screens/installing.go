@@ -112,3 +112,6 @@ func renderBar(percent int) string {
 	return styles.ProgressFilled.Render(strings.Repeat("█", filled)) +
 		styles.ProgressEmpty.Render(strings.Repeat("░", empty))
 }
+
+
+

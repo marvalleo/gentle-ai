@@ -2617,7 +2617,7 @@ func TestPinKeyTogglesPinnedBackup(t *testing.T) {
 		return makeBackupList(3)
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("p")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "p"})
 	state := updated.(Model)
 
 	if pinnedManifest.ID != "backup-01" {
@@ -2643,7 +2643,7 @@ func TestPinKeyOnBackOption(t *testing.T) {
 		return nil
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("p")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "p"})
 	state := updated.(Model)
 
 	if toggleCalled {
@@ -2663,7 +2663,7 @@ func TestPinKeyNilFnIsNoop(t *testing.T) {
 	m.Cursor = 0
 	// TogglePinFn intentionally left nil.
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("p")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "p"})
 	state := updated.(Model)
 
 	if state.Screen != ScreenBackups {
@@ -2691,7 +2691,7 @@ func TestPinKeyRefreshesBackupList(t *testing.T) {
 		return refreshedList
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("p")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "p"})
 	state := updated.(Model)
 
 	if !refreshCalled {
@@ -2722,7 +2722,7 @@ func TestPinKeyError_ListNotRefreshed(t *testing.T) {
 		return makeBackupList(3)
 	}
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("p")})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "p"})
 	state := updated.(Model)
 
 	if listRefreshCalled {
@@ -2747,7 +2747,7 @@ func TestPinErrClearedOnScreenReentry(t *testing.T) {
 	m.PinErr = fmt.Errorf("write failed: permission denied")
 
 	// Navigate away: Esc from ScreenBackups returns to ScreenWelcome.
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	updated, _ := m.Update(tea.KeyPressMsg{Text: "esc"})
 	afterEsc := updated.(Model)
 	if afterEsc.Screen != ScreenWelcome {
 		t.Fatalf("Esc from ScreenBackups: screen = %v, want ScreenWelcome", afterEsc.Screen)
@@ -2755,7 +2755,7 @@ func TestPinErrClearedOnScreenReentry(t *testing.T) {
 
 	// Navigate back to ScreenBackups (cursor 6 on Welcome → enter).
 	afterEsc.Cursor = 6
-	updated2, _ := afterEsc.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated2, _ := afterEsc.Update(tea.KeyPressMsg{Text: "enter"})
 	afterReturn := updated2.(Model)
 	if afterReturn.Screen != ScreenBackups {
 		t.Fatalf("Enter cursor=6 from ScreenWelcome: screen = %v, want ScreenBackups", afterReturn.Screen)
@@ -2766,3 +2766,5 @@ func TestPinErrClearedOnScreenReentry(t *testing.T) {
 		t.Fatalf("PinErr should be nil after returning to ScreenBackups, got: %v", afterReturn.PinErr)
 	}
 }
+
+

@@ -55,3 +55,6 @@ func RenderProfiles(profiles []model.Profile, cursor int, deleteErr error) strin
 func ProfileListOptionCount(profiles []model.Profile) int {
 	return len(profiles) + 2
 }
+
+
+

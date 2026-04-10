@@ -283,3 +283,6 @@ func ClaudeModelPickerOptionCount(state ClaudeModelPickerState) int {
 	}
 	return len(claudePresetOrder) + 1 // presets + Back
 }
+
+
+

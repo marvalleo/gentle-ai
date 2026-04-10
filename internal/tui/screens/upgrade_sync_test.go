@@ -162,3 +162,6 @@ func TestRenderUpgradeSync_CheckingState(t *testing.T) {
 		t.Errorf("RenderUpgradeSync(!updateCheckDone) should show 'check'; got:\n%s", out)
 	}
 }
+
+
+

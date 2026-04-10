@@ -98,3 +98,6 @@ func stripStyleArtifacts(s string) string {
 	}
 	return s[:4]
 }
+
+
+

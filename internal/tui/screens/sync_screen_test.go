@@ -101,3 +101,6 @@ func TestRenderSync_ZeroFilesChangedWithNoError(t *testing.T) {
 		t.Errorf("RenderSync(0 files, no error) should show completion; got:\n%s", out)
 	}
 }
+
+
+
