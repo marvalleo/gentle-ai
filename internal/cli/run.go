@@ -512,8 +512,14 @@ func (s componentApplyStep) Run() error {
 		return nil
 	case model.ComponentContext7:
 		for _, adapter := range adapters {
-			if _, err := mcp.Inject(s.homeDir, adapter); err != nil {
-				return fmt.Errorf("inject context7 for %q: %w", adapter.Agent(), err)
+			var err error
+			if len(s.selection.MCPServers) > 0 {
+				_, err = mcp.InjectServers(s.homeDir, adapter, s.selection.MCPServers)
+			} else {
+				_, err = mcp.Inject(s.homeDir, adapter)
+			}
+			if err != nil {
+				return fmt.Errorf("inject MCP servers for %q: %w", adapter.Agent(), err)
 			}
 		}
 		return nil

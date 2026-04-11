@@ -37,6 +37,16 @@ const (
 	ComponentTheme      ComponentID = "theme"
 )
 
+type MCPServerID string
+
+const (
+	MCPServerContext7  MCPServerID = "context7"
+	MCPServerEngram    MCPServerID = "engram"
+	MCPServerSupabase  MCPServerID = "supabase"
+	MCPServerFirebase  MCPServerID = "firebase"
+	MCPServerNotebook  MCPServerID = "notebooklm"
+)
+
 type SkillID string
 
 const (

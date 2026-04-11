@@ -67,6 +67,10 @@ func TestAllEmbeddedAssetsAreReadable(t *testing.T) {
 		// Foundation skills
 		"skills/go-testing/SKILL.md",
 		"skills/skill-creator/SKILL.md",
+
+		// Antigravity orchestrator variants
+		"antigravity/sdd-orchestrator.md",
+		"antigravity/sdd-orchestrator-compact.md",
 	}
 
 	for _, path := range expectedFiles {
@@ -274,3 +278,38 @@ func TestSDDOrchestratorAssetsScopedToDedicatedAgent(t *testing.T) {
 		})
 	}
 }
+
+func TestAntigravityOrchestratorVariants(t *testing.T) {
+	requiredSections := []string{
+		"Delegation Rules",
+		"Dependency Graph",
+	}
+
+	for _, variant := range []string{
+		"antigravity/sdd-orchestrator.md",
+		"antigravity/sdd-orchestrator-compact.md",
+	} {
+		t.Run(variant, func(t *testing.T) {
+			content := MustRead(variant)
+
+			for _, section := range requiredSections {
+				if !strings.Contains(content, section) {
+					t.Fatalf("%q missing required section %q", variant, section)
+				}
+			}
+
+			// Both variants must have Context Minder.
+			if !strings.Contains(content, "Context Minder") {
+				t.Fatalf("%q missing Context Minder protocol", variant)
+			}
+		})
+	}
+
+	// Compact should be significantly shorter.
+	full := MustRead("antigravity/sdd-orchestrator.md")
+	compact := MustRead("antigravity/sdd-orchestrator-compact.md")
+	if len(compact) >= len(full) {
+		t.Fatalf("compact prompt (%d bytes) should be shorter than full prompt (%d bytes)", len(compact), len(full))
+	}
+}
+

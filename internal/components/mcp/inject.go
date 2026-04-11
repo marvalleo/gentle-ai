@@ -14,31 +14,67 @@ type InjectionResult struct {
 	Files   []string
 }
 
+// Inject is the backward-compatible entry point that injects only Context7.
+// New code should use InjectAll with a resolved catalog instead.
 func Inject(homeDir string, adapter agents.Adapter) (InjectionResult, error) {
+	return InjectAll(homeDir, adapter, Resolve(nil))
+}
+
+// InjectServers injects the specified MCP servers for the given adapter.
+// This is the preferred entry point when the caller has a list of server IDs.
+func InjectServers(homeDir string, adapter agents.Adapter, serverIDs []model.MCPServerID) (InjectionResult, error) {
+	return InjectAll(homeDir, adapter, Resolve(serverIDs))
+}
+
+// InjectAll is the catalog-driven injection function. It iterates over the
+// given server definitions and injects each one using the adapter's strategy.
+// TOML-based agents (Codex) are skipped — they receive MCP config through
+// their system prompt, not via MCP config files.
+func InjectAll(homeDir string, adapter agents.Adapter, servers []MCPServerDef) (InjectionResult, error) {
 	if !adapter.SupportsMCP() {
 		return InjectionResult{}, nil
 	}
 
+	if adapter.MCPStrategy() == model.StrategyTOMLFile {
+		// TOML-based agents (Codex) don't support MCP server injection via config files.
+		return InjectionResult{}, nil
+	}
+
+	allFiles := make([]string, 0, len(servers))
+	anyChanged := false
+
+	for _, server := range servers {
+		result, err := injectServer(homeDir, adapter, server)
+		if err != nil {
+			return InjectionResult{}, fmt.Errorf("inject MCP server %q for agent %q: %w", server.ID, adapter.Agent(), err)
+		}
+		anyChanged = anyChanged || result.Changed
+		allFiles = append(allFiles, result.Files...)
+	}
+
+	return InjectionResult{Changed: anyChanged, Files: allFiles}, nil
+}
+
+// injectServer injects a single MCP server using the adapter's strategy.
+func injectServer(homeDir string, adapter agents.Adapter, server MCPServerDef) (InjectionResult, error) {
+	overlay := server.OverlayFn(adapter.Agent())
+
 	switch adapter.MCPStrategy() {
 	case model.StrategySeparateMCPFiles:
-		return injectSeparateFile(homeDir, adapter)
+		return injectSeparateFile(homeDir, adapter, string(server.ID), overlay)
 	case model.StrategyMergeIntoSettings:
-		return injectMergeIntoSettings(homeDir, adapter)
+		return injectMergeIntoSettings(homeDir, adapter, overlay)
 	case model.StrategyMCPConfigFile:
-		return injectMCPConfigFile(homeDir, adapter)
-	case model.StrategyTOMLFile:
-		// Context7 injection is not supported for TOML-based agents (Codex).
-		// Codex receives Context7 through its agents.md system prompt, not via MCP config.
-		return InjectionResult{}, nil
+		return injectMCPConfigFile(homeDir, adapter, string(server.ID), overlay)
 	default:
 		return InjectionResult{}, fmt.Errorf("mcp injector does not support MCP strategy %d for agent %q", adapter.MCPStrategy(), adapter.Agent())
 	}
 }
 
 // injectSeparateFile writes a standalone JSON file per MCP server (Claude Code pattern).
-func injectSeparateFile(homeDir string, adapter agents.Adapter) (InjectionResult, error) {
-	path := adapter.MCPConfigPath(homeDir, "context7")
-	writeResult, err := filemerge.WriteFileAtomic(path, DefaultContext7ServerJSON(), 0o644)
+func injectSeparateFile(homeDir string, adapter agents.Adapter, serverName string, overlay []byte) (InjectionResult, error) {
+	path := adapter.MCPConfigPath(homeDir, serverName)
+	writeResult, err := filemerge.WriteFileAtomic(path, overlay, 0o644)
 	if err != nil {
 		return InjectionResult{}, err
 	}
@@ -47,15 +83,10 @@ func injectSeparateFile(homeDir string, adapter agents.Adapter) (InjectionResult
 }
 
 // injectMergeIntoSettings merges MCP servers into a config file (OpenCode opencode.json, Gemini settings.json).
-func injectMergeIntoSettings(homeDir string, adapter agents.Adapter) (InjectionResult, error) {
+func injectMergeIntoSettings(homeDir string, adapter agents.Adapter, overlay []byte) (InjectionResult, error) {
 	settingsPath := adapter.SettingsPath(homeDir)
 	if settingsPath == "" {
 		return InjectionResult{}, nil
-	}
-
-	overlay := DefaultContext7OverlayJSON()
-	if adapter.Agent() == model.AgentOpenCode {
-		overlay = OpenCodeContext7OverlayJSON()
 	}
 
 	settingsWrite, err := mergeJSONFile(settingsPath, overlay)
@@ -67,18 +98,10 @@ func injectMergeIntoSettings(homeDir string, adapter agents.Adapter) (InjectionR
 }
 
 // injectMCPConfigFile writes to a dedicated mcp.json config file (Cursor pattern).
-func injectMCPConfigFile(homeDir string, adapter agents.Adapter) (InjectionResult, error) {
-	path := adapter.MCPConfigPath(homeDir, "context7")
+func injectMCPConfigFile(homeDir string, adapter agents.Adapter, serverName string, overlay []byte) (InjectionResult, error) {
+	path := adapter.MCPConfigPath(homeDir, serverName)
 	if path == "" {
 		return InjectionResult{}, nil
-	}
-
-	overlay := DefaultContext7OverlayJSON()
-	if adapter.Agent() == model.AgentVSCodeCopilot {
-		overlay = VSCodeContext7OverlayJSON()
-	}
-	if adapter.Agent() == model.AgentAntigravity {
-		overlay = AntigravityContext7OverlayJSON()
 	}
 
 	// For mcp.json pattern, merge the server config as a named entry.
@@ -115,3 +138,4 @@ var osReadFile = func(path string) ([]byte, error) {
 
 	return content, nil
 }
+

@@ -230,8 +230,22 @@ Convention files under `~/.gemini/antigravity/skills/_shared/` (global) or `.age
 
 DAG state is tracked in Engram under `sdd/{change-name}/state`. Update it after each phase completes so `/sdd-continue` knows which phase to run next.
 
+## Context Minder Protocol
+
+Self-monitor your context window usage throughout the session:
+
+- **At ~70% capacity**: Notify the user — propose archiving older conversation context to Engram via `mem_session_summary`. Ask: "Estamos al 70% de contexto, ¿archivamos lo anterior en Engram para seguir livianitos?"
+- **At ~85% capacity**: Auto-archive — save a `mem_session_summary` with everything accomplished so far, then inform the user: "Archivé el progreso en Engram para liberar contexto. Seguimos."
+- **After compaction or context loss**: IMMEDIATELY call `mem_context` to recover recent session history, then continue working.
+
+General efficiency rules:
+- Prefer terse responses over verbose explanations.
+- Reference Engram topic keys instead of restating full specs or designs inline.
+- When reading artifacts for a phase, retrieve content on-demand — do NOT pre-load all artifacts into context.
+
 ## Recovery Rule
 
 - `engram` → `mem_search(...)` → `mem_get_observation(...)`
 - `openspec` → read `openspec/changes/*/state.yaml`
 - `none` → state not persisted — explain to user
+

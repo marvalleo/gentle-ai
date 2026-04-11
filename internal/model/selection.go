@@ -4,6 +4,7 @@ type Selection struct {
 	Agents                 []AgentID
 	Components             []ComponentID
 	Skills                 []SkillID
+	MCPServers             []MCPServerID                // MCP servers to inject; empty = default (context7)
 	Persona                PersonaID
 	Preset                 PresetID
 	SDDMode                SDDModeID
