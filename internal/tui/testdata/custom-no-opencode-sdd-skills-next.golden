@@ -1,27 +1,27 @@
-Select Skills
+[1;38;2;196;167;231mSelect Skills[m
 
-Toggle skills with enter or space. All are pre-selected by default.
+[38;2;144;140;170mToggle skills with enter or space. All are pre-selected by default.[m
 
-SDD Skills
-▸ [x] SDD Init
-  [x] SDD Explore
-  [x] SDD Propose
-  [x] SDD Spec
-  [x] SDD Design
-  [x] SDD Tasks
-  [x] SDD Apply
-  [x] SDD Verify
-  [x] SDD Archive
-  [x] SDD Onboard
-  [x] Judgment Day
+[1;38;2;235;188;186mSDD Skills[m
+[1;38;2;196;167;231m▸ [38;2;156;207;216m[x][m SDD Init[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Explore[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Propose[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Spec[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Design[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Tasks[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Apply[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Verify[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Archive[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m SDD Onboard[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m Judgment Day[m
 
-Foundation Skills
-  [x] Go Testing
-  [x] Skill Creator
-  [x] Branch & PR
-  [x] Issue Creation
+[1;38;2;235;188;186mFoundation Skills[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m Go Testing[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m Skill Creator[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m Branch & PR[m
+[38;2;224;222;244m  [38;2;156;207;216m[x][m Issue Creation[m
 
-  Continue
-  Back
+[38;2;224;222;244m  Continue[m
+[38;2;224;222;244m  Back[m
 
-j/k: navigate • space/enter: toggle • esc: back
+[38;2;144;140;170mj/k: navigate • space/enter: toggle • esc: back[m

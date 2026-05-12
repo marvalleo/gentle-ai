@@ -1,29 +1,29 @@
-Select Components
+[1;38;2;196;167;231mSelect Components[m
 
-Toggle components with enter or space.
+[38;2;144;140;170mToggle components with enter or space.[m
 
-▸ [ ] engram
-    Persistent cross-session memory
-  [ ] sdd
-    Spec-driven development workflow
-  [ ] skills
-    Curated coding skill library
-  [ ] context7
-    Latest framework and library docs
-  [ ] persona
-    Gentleman, neutral or custom behavior
-  [ ] permissions
-    Security-first defaults and guardrails
-  [ ] gga
-    Gentleman Guardian Angel — AI provider switcher
-  [ ] theme
-    Gentleman Kanagawa theme overlay
-  [ ] claude-theme
-    Claude Code Gentleman custom theme
-  [ ] opencode-gentle-logo
-    OpenCode home logo TUI plugin with Braille rose
+[1;38;2;196;167;231m▸ [38;2;224;222;244m[ ][m engram[m
+[38;2;144;140;170m    Persistent cross-session memory[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m sdd[m
+[38;2;144;140;170m    Spec-driven development workflow[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m skills[m
+[38;2;144;140;170m    Curated coding skill library[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m context7[m
+[38;2;144;140;170m    Latest framework and library docs[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m persona[m
+[38;2;144;140;170m    Gentleman, neutral or custom behavior[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m permissions[m
+[38;2;144;140;170m    Security-first defaults and guardrails[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m gga[m
+[38;2;144;140;170m    Gentleman Guardian Angel — AI provider switcher[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m theme[m
+[38;2;144;140;170m    Gentleman Kanagawa theme overlay[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m claude-theme[m
+[38;2;144;140;170m    Claude Code Gentleman custom theme[m
+[38;2;224;222;244m  [38;2;224;222;244m[ ][m opencode-gentle-logo[m
+[38;2;144;140;170m    OpenCode home logo TUI plugin with Braille rose[m
 
-  Continue
-  Back
+[38;2;224;222;244m  Continue[m
+[38;2;224;222;244m  Back[m
 
-j/k: navigate • space/enter: toggle • esc: back
+[38;2;144;140;170mj/k: navigate • space/enter: toggle • esc: back[m

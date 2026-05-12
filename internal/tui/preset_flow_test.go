@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/gentleman-programming/gentle-ai/internal/model"
 	"github.com/gentleman-programming/gentle-ai/internal/system"
 	"github.com/gentleman-programming/gentle-ai/internal/tui/screens"
@@ -15,7 +15,7 @@ import (
 var updateTUIGoldens = flag.Bool("update", false, "update TUI golden files")
 
 type flowAction struct {
-	key       tea.KeyMsg
+	key       tea.KeyPressMsg
 	cursor    int
 	setCursor bool
 }
@@ -93,13 +93,13 @@ func TestPresetSelectionNextScreenFlowMatrix(t *testing.T) {
 			m.Selection.Agents = tt.agents
 			m.Cursor = presetCursor(t, tt.preset)
 
-			updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+			updated, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 			state := updated.(Model)
 
 			if state.Screen != tt.wantScreen {
 				t.Fatalf("screen = %v, want %v", state.Screen, tt.wantScreen)
 			}
-			assertTUIGolden(t, tt.golden, state.View())
+			assertTUIGolden(t, tt.golden, state.View().Content)
 		})
 	}
 }
@@ -117,7 +117,7 @@ func TestCustomPresetPostComponentFlowMatrix(t *testing.T) {
 			name:       "opencode with Engram only shows plugins after component selection",
 			agents:     []model.AgentID{model.AgentOpenCode},
 			components: []model.ComponentID{model.ComponentEngram},
-			actions:    []flowAction{{key: tea.KeyMsg{Type: tea.KeyEnter}}},
+			actions:    []flowAction{{key: tea.KeyPressMsg{Code: tea.KeyEnter}}},
 			wantScreen: ScreenOpenCodePlugins,
 			golden:     "custom-opencode-engram-next.golden",
 		},
@@ -126,9 +126,9 @@ func TestCustomPresetPostComponentFlowMatrix(t *testing.T) {
 			agents:     []model.AgentID{model.AgentOpenCode},
 			components: []model.ComponentID{model.ComponentSDD},
 			actions: []flowAction{
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // DependencyTree Continue -> SDDMode
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // SDDMode single -> StrictTDD
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // StrictTDD enable -> OpenCode plugins
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // DependencyTree Continue -> SDDMode
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // SDDMode single -> StrictTDD
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // StrictTDD enable -> OpenCode plugins
 			},
 			wantScreen: ScreenOpenCodePlugins,
 			golden:     "custom-opencode-sdd-after-strict-next.golden",
@@ -138,10 +138,10 @@ func TestCustomPresetPostComponentFlowMatrix(t *testing.T) {
 			agents:     []model.AgentID{model.AgentOpenCode},
 			components: []model.ComponentID{model.ComponentSDD, model.ComponentSkills},
 			actions: []flowAction{
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // DependencyTree Continue -> SDDMode
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // SDDMode single -> StrictTDD
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // StrictTDD enable -> OpenCode plugins
-				{key: tea.KeyMsg{Type: tea.KeyEnter}, cursor: len(opencodepluginDefinitions()) * 2, setCursor: true}, // OpenCode plugins Continue -> SkillPicker
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // DependencyTree Continue -> SDDMode
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // SDDMode single -> StrictTDD
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // StrictTDD enable -> OpenCode plugins
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}, cursor: len(opencodepluginDefinitions()) * 2, setCursor: true}, // OpenCode plugins Continue -> SkillPicker
 			},
 			wantScreen: ScreenSkillPicker,
 			golden:     "custom-opencode-sdd-skills-after-plugins-next.golden",
@@ -151,8 +151,8 @@ func TestCustomPresetPostComponentFlowMatrix(t *testing.T) {
 			agents:     []model.AgentID{model.AgentCursor},
 			components: []model.ComponentID{model.ComponentSDD, model.ComponentSkills},
 			actions: []flowAction{
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // DependencyTree Continue -> StrictTDD
-				{key: tea.KeyMsg{Type: tea.KeyEnter}}, // StrictTDD enable -> SkillPicker
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // DependencyTree Continue -> StrictTDD
+				{key: tea.KeyPressMsg{Code: tea.KeyEnter}}, // StrictTDD enable -> SkillPicker
 			},
 			wantScreen: ScreenSkillPicker,
 			golden:     "custom-no-opencode-sdd-skills-next.golden",
@@ -161,7 +161,7 @@ func TestCustomPresetPostComponentFlowMatrix(t *testing.T) {
 			name:       "no opencode with Engram only reaches review",
 			agents:     []model.AgentID{model.AgentCursor},
 			components: []model.ComponentID{model.ComponentEngram},
-			actions:    []flowAction{{key: tea.KeyMsg{Type: tea.KeyEnter}}},
+			actions:    []flowAction{{key: tea.KeyPressMsg{Code: tea.KeyEnter}}},
 			wantScreen: ScreenReview,
 			golden:     "custom-no-opencode-engram-next.golden",
 		},
@@ -188,7 +188,7 @@ func TestCustomPresetPostComponentFlowMatrix(t *testing.T) {
 			if state.Screen != tt.wantScreen {
 				t.Fatalf("screen = %v, want %v", state.Screen, tt.wantScreen)
 			}
-			assertTUIGolden(t, tt.golden, state.View())
+			assertTUIGolden(t, tt.golden, state.View().Content)
 		})
 	}
 }
@@ -226,3 +226,4 @@ func assertTUIGolden(t *testing.T, name string, actual string) {
 		t.Fatalf("golden mismatch for %s\n\nexpected:\n%s\n\nactual:\n%s", name, string(expected), actual)
 	}
 }
+

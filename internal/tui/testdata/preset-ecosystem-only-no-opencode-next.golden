@@ -1,12 +1,12 @@
-STRICT TDD MODE
+[1;38;2;196;167;231mSTRICT TDD MODE[m
 
-Should agents follow Strict TDD (RED → GREEN → REFACTOR) for every task?
-When enabled, the sdd-apply agent writes tests first, confirms failure,
-then implements the minimum code to pass before refactoring.
+[38;2;144;140;170mShould agents follow Strict TDD (RED → GREEN → REFACTOR) for every task?[m
+[38;2;144;140;170mWhen enabled, the sdd-apply agent writes tests first, confirms failure,[m
+[38;2;144;140;170mthen implements the minimum code to pass before refactoring.[m
 
-▸ ( ) Enable
-  (*) Disable
+[1;38;2;196;167;231m▸ [38;2;224;222;244m( )[m Enable[m
+[38;2;224;222;244m  [1;38;2;196;167;231m(*)[m Disable[m
 
-  Back
+[38;2;224;222;244m  Back[m
 
-j/k: navigate • enter: select • esc: back
+[38;2;144;140;170mj/k: navigate • enter: select • esc: back[m

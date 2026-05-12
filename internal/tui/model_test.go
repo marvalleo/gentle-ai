@@ -80,7 +80,7 @@ func TestPiOnlyAgentContinueSkipsPromptsAndIncludesEngram(t *testing.T) {
 	m.Selection.Components = componentsForPreset(model.PresetFullGentleman)
 	m.Cursor = len(screensAgentOptions())
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state := updated.(Model)
 
 	if state.Screen != ScreenDependencyTree {
@@ -124,7 +124,7 @@ func TestPiCombinedWithOtherAgentKeepsGenericFlow(t *testing.T) {
 	m.Selection.Agents = []model.AgentID{model.AgentPi, model.AgentOpenCode}
 	m.Cursor = len(screensAgentOptions())
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state := updated.(Model)
 
 	if state.Screen != ScreenPersona {
@@ -138,28 +138,28 @@ func TestPiCombinedWithOtherAgentsTUIInstallKeepsAllAgentsInPlan(t *testing.T) {
 	m.Selection.Agents = []model.AgentID{model.AgentPi, model.AgentOpenCode, model.AgentClaudeCode}
 	m.Cursor = len(screensAgentOptions())
 
-	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state := updated.(Model)
 	if state.Screen != ScreenPersona {
 		t.Fatalf("after agents screen = %v, want %v", state.Screen, ScreenPersona)
 	}
 
 	state.Cursor = 0
-	updated, _ = state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ = state.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state = updated.(Model)
 	if state.Screen != ScreenPreset {
 		t.Fatalf("after persona screen = %v, want %v", state.Screen, ScreenPreset)
 	}
 
 	state.Cursor = 2 // Minimal preset: Engram only, no SDD/model detours.
-	updated, _ = state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ = state.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state = updated.(Model)
 	if state.Screen != ScreenOpenCodePlugins {
 		t.Fatalf("after preset screen = %v, want %v", state.Screen, ScreenOpenCodePlugins)
 	}
 
 	state.Cursor = len(opencodepluginDefinitions()) * 2 // Continue without optional plugins.
-	updated, _ = state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ = state.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state = updated.(Model)
 	if state.Screen != ScreenDependencyTree {
 		t.Fatalf("after OpenCode plugins screen = %v, want %v", state.Screen, ScreenDependencyTree)
@@ -175,7 +175,7 @@ func TestPiCombinedWithOtherAgentsTUIInstallKeepsAllAgentsInPlan(t *testing.T) {
 	}
 
 	state.Cursor = 0
-	updated, _ = state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, _ = state.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state = updated.(Model)
 	if state.Screen != ScreenReview {
 		t.Fatalf("after dependency tree screen = %v, want %v", state.Screen, ScreenReview)
@@ -192,7 +192,7 @@ func TestPiCombinedWithOtherAgentsTUIInstallKeepsAllAgentsInPlan(t *testing.T) {
 		}
 	}
 
-	updated, cmd := state.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	updated, cmd := state.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	state = updated.(Model)
 	if state.Screen != ScreenInstalling {
 		t.Fatalf("after review screen = %v, want %v", state.Screen, ScreenInstalling)

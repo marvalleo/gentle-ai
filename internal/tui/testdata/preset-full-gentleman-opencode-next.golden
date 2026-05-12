@@ -1,12 +1,12 @@
-Select SDD Mode
+[1;38;2;196;167;231mSelect SDD Mode[m
 
-How should the SDD orchestrator be configured for OpenCode?
+[38;2;144;140;170mHow should the SDD orchestrator be configured for OpenCode?[m
 
-▸ ( ) single
-    Single orchestrator — one agent handles all SDD phases
-  ( ) multi
-    Multi-agent — dedicated sub-agent per SDD phase (9 hidden agents)
+[1;38;2;196;167;231m▸ [38;2;224;222;244m( )[m single[m
+[38;2;144;140;170m    Single orchestrator — one agent handles all SDD phases[m
+[38;2;224;222;244m  [38;2;224;222;244m( )[m multi[m
+[38;2;144;140;170m    Multi-agent — dedicated sub-agent per SDD phase (9 hidden agents)[m
 
-  Back
+[38;2;224;222;244m  Back[m
 
-j/k: navigate • enter: select • esc: back
+[38;2;144;140;170mj/k: navigate • enter: select • esc: back[m

@@ -1,13 +1,13 @@
-Review and Confirm
+[1;38;2;196;167;231mReview and Confirm[m
 
-  Agents  cursor
-  Persona  gentleman
-  Preset  choose components and skills manually
+  [1;38;2;235;188;186mAgents[m  [38;2;224;222;244mcursor[m
+  [1;38;2;235;188;186mPersona[m  [38;2;224;222;244mgentleman[m
+  [1;38;2;235;188;186mPreset[m  [38;2;224;222;244mchoose components and skills manually[m
 
-Components
-  engram selected
+[1;38;2;235;188;186mComponents[m
+  [38;2;224;222;244mengram[m [38;2;144;140;170mselected[m
 
-▸ Install
-  Back
+[1;38;2;196;167;231m▸ Install[m
+[38;2;224;222;244m  Back[m
 
-enter: install • esc: back
+[38;2;144;140;170menter: install • esc: back[m

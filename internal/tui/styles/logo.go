@@ -1,6 +1,7 @@
 package styles
 
 import (
+	"image/color"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -29,7 +30,7 @@ var logoLines = []string{
 }
 
 // Distributed across rows: neon rose → lavender → blue → teal → green.
-var gradientColors = []lipgloss.Color{
+var gradientColors = []color.Color{
 	ColorMauve,    // band 1
 	ColorLavender, // band 2
 	ColorBlue,     // band 3
