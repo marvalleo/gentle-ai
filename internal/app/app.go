@@ -31,6 +31,7 @@ var (
 	updateCheckAll           = update.CheckAll
 	updateCheckFiltered      = update.CheckFiltered
 	upgradeExecute           = upgrade.Execute
+	selfUpdateFn             = selfUpdate
 	ensureCurrentOSSupported = system.EnsureCurrentOSSupported
 	detectSystem             = system.Detect
 )
@@ -73,11 +74,24 @@ func RunArgs(args []string, stdout io.Writer) error {
 		return system.EnsureSupportedPlatform(result.System.Profile)
 	}
 
+	var (
+		profile         system.PlatformProfile
+		profileResolved bool
+	)
+	resolveProfile := func() system.PlatformProfile {
+		if !profileResolved {
+			profile = cli.ResolveInstallProfile(result)
+			profileResolved = true
+		}
+		return profile
+	}
+
 	// Self-update: check for a newer gentle-ai release and apply it before
 	// CLI/TUI dispatch. Errors are non-fatal — logged and swallowed.
-	profile := cli.ResolveInstallProfile(result)
-	if err := selfUpdate(context.Background(), Version, profile, stdout); err != nil {
-		_, _ = fmt.Fprintf(stdout, "Warning: self-update failed: %v\n", err)
+	if !isExplicitUpdateFlow(args) {
+		if err := selfUpdateFn(context.Background(), Version, resolveProfile(), stdout); err != nil {
+			_, _ = fmt.Fprintf(stdout, "Warning: self-update failed: %v\n", err)
+		}
 	}
 
 	if len(args) == 0 {
@@ -100,7 +114,7 @@ func RunArgs(args []string, stdout io.Writer) error {
 		}
 		m.ListBackupsFn = ListBackups
 		m.Backups = ListBackups()
-		m.UpgradeFn = tuiUpgrade(profile, homeDir)
+		m.UpgradeFn = tuiUpgrade(resolveProfile(), homeDir)
 		m.SyncFn = tuiSync(homeDir)
 		m.UninstallFn = tuiUninstall(homeDir)
 		m.UninstallWithProfilesFn = tuiUninstallWithProfiles(homeDir)
@@ -111,8 +125,7 @@ func RunArgs(args []string, stdout io.Writer) error {
 
 	switch args[0] {
 	case "update":
-		profile := cli.ResolveInstallProfile(result)
-		return runUpdate(context.Background(), Version, profile, stdout)
+		return runUpdate(context.Background(), Version, resolveProfile(), stdout)
 	case "upgrade":
 		return runUpgrade(context.Background(), args[1:], result, stdout)
 	case "install":
@@ -173,12 +186,15 @@ func runUpdate(ctx context.Context, currentVersion string, profile system.Platfo
 //   - Falls back to manual guidance for unsafe platforms (Windows binary self-replace)
 func runUpgrade(ctx context.Context, args []string, detection system.DetectionResult, stdout io.Writer) error {
 	dryRun := false
+	noBackup := false
 	var toolFilter []string
 
 	for _, arg := range args {
 		switch {
 		case arg == "--dry-run" || arg == "-n":
 			dryRun = true
+		case arg == "--no-backup":
+			noBackup = true
 		case !strings.HasPrefix(arg, "-"):
 			toolFilter = append(toolFilter, arg)
 		}
@@ -202,7 +218,14 @@ func runUpgrade(ctx context.Context, args []string, detection system.DetectionRe
 	}
 
 	// Execute upgrades (no-op if nothing is UpdateAvailable).
-	report := upgradeExecute(ctx, checkResults, profile, homeDir, dryRun, stdout)
+	// Use ExecuteWithOptions directly so CLI-only flags (e.g. --no-backup) can
+	// be wired through without expanding the upgradeExecute test seam used by
+	// the TUI dispatcher (see tuiUpgrade below).
+	report := upgrade.ExecuteWithOptions(ctx, checkResults, profile, homeDir, dryRun, upgrade.ExecuteOptions{
+		Progress:          stdout,
+		BackupDiagnostics: stdout,
+		SkipBackup:        noBackup,
+	})
 
 	_, _ = fmt.Fprint(stdout, upgrade.RenderUpgradeReport(report))
 
@@ -268,6 +291,7 @@ func tuiExecute(
 			InstalledAgents:        agentIDs,
 			ClaudeModelAssignments: claudeAliasesToStrings(selection.ClaudeModelAssignments),
 			ModelAssignments:       modelAssignmentsToState(selection.ModelAssignments),
+			Persona:                string(selection.Persona),
 		})
 	}
 
@@ -493,4 +517,14 @@ func ListBackups() []backup.Manifest {
 	}
 
 	return manifests
+}
+
+// isExplicitUpdateFlow reports whether the current invocation is already in the
+// explicit update/upgrade path. In those cases, self-update must be skipped to
+// avoid preempting the user's requested command behavior.
+func isExplicitUpdateFlow(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	return args[0] == "update" || args[0] == "upgrade"
 }

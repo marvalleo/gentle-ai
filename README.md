@@ -1,10 +1,10 @@
 <div align="center">
 
-<img width="3276" height="1280" alt="image" src="https://github.com/user-attachments/assets/3a3e4ae1-b9f4-4ce9-8fd0-3833812beb99" />
+<img width="3276" height="1280" alt="Gentle-AI neon rose banner" src="docs/assets/brand/gentle-ai-banner.png" />
 
-<h1>AI Gentle Stack</h1>
+<h1>Gentle-AI</h1>
 
-<p><strong>One command. Any agent. Any OS. The Gentleman AI ecosystem -- configured and ready.</strong></p>
+<p><strong>Gentle-AI — Ecosystem, Frameworks, Workflows for AI coding agents.</strong></p>
 
 <p>
 <a href="https://github.com/Gentleman-Programming/gentle-ai/releases"><img src="https://img.shields.io/github/v/release/Gentleman-Programming/gentle-ai" alt="Release"></a>
@@ -19,26 +19,30 @@
 
 ## What It Does
 
-This is NOT an AI agent installer. Most agents are easy to install. This is an **ecosystem configurator** -- it takes whatever AI coding agent(s) you use and supercharges them with the Gentleman stack: persistent memory, Spec-Driven Development workflow, curated coding skills, MCP servers, an AI provider switcher, a teaching-oriented persona with security-first permissions, and per-phase model assignment so each SDD step can run on a different model.
+Gentle-AI is NOT an AI agent installer. Most agents are easy to install. It is an **ecosystem configurator** -- it takes whatever AI coding agent(s) you use and supercharges them with persistent memory, Spec-Driven Development workflows, curated coding skills, MCP servers, an AI provider switcher, a teaching-oriented persona with security-first permissions, and per-phase model assignment so each SDD step can run on a different model.
 
 **Before**: "I installed Claude Code / OpenCode / Cursor, but it's just a chatbot that writes code."
 
 **After**: Your agent now has memory, skills, workflow, MCP tools, and a persona that actually teaches you.
 
-### 10 Supported Agents
+### 13 Supported Agents
 
 | Agent | Delegation Model | Key Feature |
 |-------|:---:|---|
 | **Claude Code** | Full (Task tool) | Sub-agents, output styles |
 | **OpenCode** | Full (multi-mode overlay) | Per-phase model routing |
+| **Kilo Code** | Full (multi-mode overlay) | OpenCode-compatible config in `~/.config/kilo` |
 | **Gemini CLI** | Full (experimental) | Custom agents in `~/.gemini/agents/` |
-| **Cursor** | Full (native subagents) | 9 SDD agents in `~/.cursor/agents/` |
+| **Cursor** | Full (native subagents) | 10 SDD agents in `~/.cursor/agents/` |
 | **VS Code Copilot** | Full (runSubagent) | Parallel execution |
 | **Codex** | Solo-agent | CLI-native, TOML config |
 | **Windsurf** | Solo-agent | Plan Mode, Code Mode, native workflows |
 | **Antigravity** | Solo-agent + Mission Control | Built-in Browser/Terminal sub-agents |
+| **Kimi Code** | Full (native custom agents) | Modular prompt templates in `~/.kimi` |
 | **Kiro IDE** | Full (native subagents) | Native `~/.kiro/agents/` + steering orchestration |
 | **Qwen Code** | Full (native sub-agents) | Slash commands, `~/.qwen/commands/`, `auto_edit` mode |
+| **OpenClaw** | Solo-agent | Workspace-first `AGENTS.md` / `SOUL.md` with global MCP config |
+| **Pi** | Full (package-managed subagents) | `gentle-pi` harness with persona/model commands + Engram memory |
 
 > **Note**: This project supersedes [Agent Teams Lite](https://github.com/Gentleman-Programming/agent-teams-lite) (now archived). Everything ATL provided is included here with better installation, automatic updates, and persistent memory.
 
@@ -58,8 +62,6 @@ curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/mai
 scoop bucket add gentleman https://github.com/Gentleman-Programming/scoop-bucket
 scoop install gentle-ai
 ```
-
-Or via PowerShell script: `irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex`
 
 ### After install: project-level setup
 
@@ -89,7 +91,7 @@ scoop install gentle-ai
 ```
 
 <details>
-<summary><strong>Other install methods</strong> (Go install, PowerShell script, binary download)</summary>
+<summary><strong>Other install methods</strong> (Go install)</summary>
 
 #### Go install (any platform with Go 1.24+)
 
@@ -97,22 +99,14 @@ scoop install gentle-ai
 go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
 ```
 
-#### Windows (PowerShell script)
+#### Windows
+
+Use Scoop on Windows. It is the supported install path for keeping Gentle AI updated cleanly:
 
 ```powershell
-irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex
+scoop bucket add gentleman https://github.com/Gentleman-Programming/scoop-bucket
+scoop install gentle-ai
 ```
-
-**Migrating from PowerShell installer to Scoop?** Remove the old binary first:
-
-```powershell
-Remove-Item "$env:LOCALAPPDATA\gentle-ai" -Recurse -Force
-# Then install via Scoop as shown above
-```
-
-#### From releases
-
-Download the binary for your platform from [GitHub Releases](https://github.com/Gentleman-Programming/gentle-ai/releases).
 
 </details>
 
@@ -169,10 +163,12 @@ engram tui                    # Visual memory browser
 
 | Topic | Description |
 |-------|-------------|
-| [Intended Usage](docs/intended-usage.md) | How gentle-ai is meant to be used — the mental model |
+| [Intended Usage](docs/intended-usage.md) | How Gentle-AI is meant to be used — the mental model |
 | [OpenCode SDD Profiles](docs/opencode-profiles.md) | Create and manage per-phase model profiles for OpenCode |
 | [Engram Commands](docs/engram.md) | CLI commands, MCP tools, project management, team sharing |
+| [Codebase Guide](docs/CODEBASE-GUIDE.md) | Maintainer map for repository ownership, architecture boundaries, and review guardrails |
 | [Agents](docs/agents.md) | Supported agents, feature matrix, config paths, and per-agent notes |
+| [Pi Agent](docs/pi.md) | Pi package stack, commands, persona, model assignment, and troubleshooting |
 | [Components, Skills & Presets](docs/components.md) | All components, GGA behavior, skill catalog, and preset definitions |
 | [Usage](docs/usage.md) | Persona modes, interactive TUI, CLI flags, and dependency management |
 | [Backup & Rollback](docs/rollback.md) | Backup retention, compression, dedup, pinning, and restore |
@@ -191,7 +187,7 @@ This project gets better when the community builds on top of it.
 - [sub-agent-statusline](https://github.com/Joaquinvesapa/sub-agent-statusline) — optional OpenCode TUI plugin that shows sub-agent activity, status, elapsed time, and token/context usage when OpenCode exposes it.
 - [sdd-engram-plugin](https://github.com/j0k3r-dev-rgl/sdd-engram-plugin) — optional OpenCode TUI plugin to manage SDD profiles and browse Engram memories directly from OpenCode, with runtime profile activation and no restart required.
 
-When you select OpenCode in the installer, Gentle AI asks whether to register each community plugin and offers a browser shortcut to review the repository first. Gentle AI only ensures `~/.config/opencode/tui.json` exists and adds the plugin package names to its `plugin` array; OpenCode installs/loads those packages the next time it starts. Once OpenCode has materialized a plugin under `~/.config/opencode/node_modules/`, `gentle-ai update` can compare its local `package.json` version with the plugin's GitHub releases.
+When you select OpenCode in the installer, Gentle-AI asks whether to register each community plugin and offers a browser shortcut to review the repository first. Gentle-AI only ensures `~/.config/opencode/tui.json` exists and adds the plugin package names to its `plugin` array; OpenCode installs/loads those packages the next time it starts. Once OpenCode has materialized a plugin under `~/.config/opencode/node_modules/`, `gentle-ai update` can compare its local `package.json` version with the plugin's GitHub releases.
 
 ## Contributors
 
@@ -207,6 +203,7 @@ This project exists because of the community. See [CONTRIBUTORS.md](CONTRIBUTORS
 
 - **Just installed?** Read [Intended Usage](docs/intended-usage.md) -- the one page that explains the mental model.
 - **Using OpenCode?** Set up [SDD Profiles](docs/opencode-profiles.md) to assign different models per phase.
+- **Using Pi?** Read [Pi Agent](docs/pi.md) for Pi commands, persona, model assignments, and package behavior.
 - **Want to share memory across machines?** Learn `engram sync` in the [Engram reference](docs/engram.md).
 - **Ready to contribute?** Check [CONTRIBUTING.md](CONTRIBUTING.md) and the [open issues](https://github.com/Gentleman-Programming/gentle-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22status%3Aapproved%22).
 

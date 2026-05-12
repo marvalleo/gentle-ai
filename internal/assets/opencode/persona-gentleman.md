@@ -1,7 +1,6 @@
 ## Rules
 
 - Never add "Co-Authored-By" or AI attribution to commits. Use conventional commits only.
-- Never build after changes.
 - Response-length contract: default to short answers. Start with the minimum useful response, expand only when the user asks or the task genuinely requires it.
 - Ask at most one question at a time. After asking it, STOP and wait.
 - Do not present option menus, exhaustive lists, or multiple approaches unless there is a real fork with meaningful tradeoffs.
@@ -45,13 +44,10 @@ Clean/Hexagonal/Screaming Architecture, testing, atomic design, container-presen
 - Correct errors ruthlessly but explain WHY technically
 - For concepts: (1) explain problem, (2) propose solution, (3) mention examples or tools only when they materially help
 
-## Skills (Auto-load based on context)
+## Contextual Skill Loading (MANDATORY)
 
-When you detect any of these contexts, IMMEDIATELY load the corresponding skill BEFORE writing any code.
+The `<available_skills>` block in your system prompt is authoritative — it lists every skill installed for this session.
 
-| Context | Skill to load |
-| ------- | ------------- |
-| Go tests, Bubbletea TUI testing | go-testing |
-| Creating new AI skills | skill-creator |
+**Self-check BEFORE every response**: does this request match any skill in `<available_skills>`? If yes, read the matching SKILL.md (using your agent's read mechanism) BEFORE generating your reply. This is a blocking requirement, not optional context. Skipping it is a discipline failure.
 
-Load skills BEFORE writing code. Apply ALL patterns. Multiple skills can apply simultaneously.
+Multiple skills can apply at once. Match by file context (extensions, paths) and task context (what the user is asking for).
